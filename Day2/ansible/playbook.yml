@@ -1,0 +1,21 @@
+---
+# ansible-playbook playbook.yml -e target=<server> -e username=<user> -e expiry=<YYYY-MM-DD>
+- name: Create temporary user with expiry date
+  hosts: "{{ target | mandatory }}"
+  become: true
+
+  tasks:
+    - name: Create user with expiry date
+      ansible.builtin.user:
+        name: "{{ username | mandatory }}"
+        # noon UTC keeps the date stable across server time zones
+        expires: "{{ ((expiry ~ ' 12:00 +0000') | to_datetime('%Y-%m-%d %H:%M %z')).timestamp() | int }}"
+
+    - name: Read account aging info
+      ansible.builtin.command: chage -l {{ username | quote }}
+      register: aging
+      changed_when: false
+
+    - name: Show account aging info
+      ansible.builtin.debug:
+        var: aging.stdout_lines

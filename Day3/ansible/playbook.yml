@@ -1,0 +1,45 @@
+---
+- name: Disable direct root SSH login on app servers
+  hosts: app
+  become: true
+
+  tasks:
+    - name: Find sshd drop-in files
+      ansible.builtin.find:
+        paths: /etc/ssh/sshd_config.d
+        patterns: "*.conf"
+      register: dropins
+
+    - name: Comment out conflicting PermitRootLogin lines
+      ansible.builtin.replace:
+        path: "{{ item }}"
+        regexp: '^([ \t]*PermitRootLogin[ \t]+(?!no[ \t]*$).*)$'
+        replace: '# \1'
+      loop: "{{ ['/etc/ssh/sshd_config'] + (dropins.files | map(attribute='path') | list) }}"
+      notify: Restart sshd
+
+    - name: Set PermitRootLogin no
+      ansible.builtin.lineinfile:
+        path: /etc/ssh/sshd_config
+        line: PermitRootLogin no
+        insertbefore: BOF  # sshd uses the first value it reads
+        validate: /usr/sbin/sshd -t -f %s
+      notify: Restart sshd
+
+    - name: Apply changes to the running service now
+      ansible.builtin.meta: flush_handlers
+
+    - name: Read effective sshd configuration
+      ansible.builtin.command: /usr/sbin/sshd -T
+      register: sshd_effective
+      changed_when: false
+
+    - name: Verify root login is disabled
+      ansible.builtin.assert:
+        that: "'permitrootlogin no' in sshd_effective.stdout_lines"
+
+  handlers:
+    - name: Restart sshd
+      ansible.builtin.service:
+        name: sshd
+        state: restarted

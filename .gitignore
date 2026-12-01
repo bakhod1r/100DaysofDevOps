@@ -1,0 +1,7 @@
+.env
+.env.*
+!.env.example
+*.retry
+.DS_Store
+.claude/
+_site/

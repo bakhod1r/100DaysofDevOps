@@ -1,0 +1,20 @@
+---
+# ansible-playbook playbook.yml -e target=<server> -e username=<user>
+- name: Create user with non-interactive shell
+  hosts: "{{ target | mandatory }}"
+  become: true
+
+  tasks:
+    - name: Create user
+      ansible.builtin.user:
+        name: "{{ username | mandatory }}"
+        shell: /sbin/nologin
+
+    - name: Read user entry
+      ansible.builtin.getent:
+        database: passwd
+        key: "{{ username }}"
+
+    - name: Verify shell
+      ansible.builtin.assert:
+        that: "getent_passwd[username][5] == '/sbin/nologin'"
