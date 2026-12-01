@@ -1,3 +1,9 @@
+<p align="center">
+  <a href="https://kodekloud.com">
+    <img src="https://github.com/kodekloudhub.png?size=200" alt="KodeKloud logo" width="120">
+  </a>
+</p>
+
 # 🚀 100 Days of DevOps
 
 [![Deploy Pages](https://github.com/bakhod1r/100DaysofDevOps/actions/workflows/pages.yml/badge.svg)](https://github.com/bakhod1r/100DaysofDevOps/actions/workflows/pages.yml)
