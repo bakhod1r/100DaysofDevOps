@@ -1,25 +1,37 @@
-# 100 Days of DevOps
+# 🚀 100 Days of DevOps
 
-KodeKloud tasks: first by hand, then with Ansible.
+[![Deploy Pages](https://github.com/bakhod1r/100DaysofDevOps/actions/workflows/pages.yml/badge.svg)](https://github.com/bakhod1r/100DaysofDevOps/actions/workflows/pages.yml)
+![Progress](https://img.shields.io/badge/progress-3%2F100-blue)
+![KodeKloud](https://img.shields.io/badge/platform-KodeKloud-6f42c1)
+![Ansible](https://img.shields.io/badge/Ansible-EE0000?logo=ansible&logoColor=white)
+![Bash](https://img.shields.io/badge/Bash-4EAA25?logo=gnubash&logoColor=white)
 
-| Day | Topic | Task | Tutorial | Playbook | Script |
-|---|---|---|---|---|---|
-| 1 | Non-interactive shell user | [Puzzle](Day1/Puzzle.md) | [Tutorial](Day1/Tutorial.md) | [playbook.yml](Day1/ansible/playbook.yml) | [script.sh](Day1/script/script.sh) |
-| 2 | Temporary user | [Puzzle](Day2/Puzzle.md) | [Tutorial](Day2/Tutorial.md) | [playbook.yml](Day2/ansible/playbook.yml) | [script.sh](Day2/script/script.sh) |
-| 3 | Disable SSH root login | [Puzzle](Day3/Puzzle.md) | [Tutorial](Day3/Tutorial.md) | [playbook.yml](Day3/ansible/playbook.yml) | [script.sh](Day3/script/script.sh) |
+☁️ KodeKloud tasks, solved three ways: ✋ by hand, 🐚 with Bash and 🤖 with Ansible.
 
-## Setup
+## 📊 Status
 
-Create `.env` from `.env.example` and fill in the values. Never commit `.env`.
+`███░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░` solutions written for **3 of 100** days
 
-## Make
+| Day | Topic | Status | Task | Tutorial | Ansible | Bash |
+|:---:|---|:---:|:---:|:---:|:---:|:---:|
+| 1 | 👤 Non-interactive shell user | 🟡 Ready | [🧩](Day1/Puzzle.md) | [📘](Day1/Tutorial.md) | [🤖](Day1/ansible/playbook.yml) | [🐚](Day1/script/script.sh) |
+| 2 | ⏳ Temporary user | 🟡 Ready | [🧩](Day2/Puzzle.md) | [📘](Day2/Tutorial.md) | [🤖](Day2/ansible/playbook.yml) | [🐚](Day2/script/script.sh) |
+| 3 | 🔒 Disable SSH root login | 🟡 Ready | [🧩](Day3/Puzzle.md) | [📘](Day3/Tutorial.md) | [🤖](Day3/ansible/playbook.yml) | [🐚](Day3/script/script.sh) |
+
+**Legend:** ✅ passed in the KodeKloud lab · 🟡 solution ready, not yet confirmed in the lab · ⬜ not started
+
+## ⚙️ Setup
+
+Create `.env` from `.env.example` and fill in the values.
 
 ```bash
-make help
-make day1 SERVER=stapp01 NAME=<user>
+cp .env.example .env
+chmod 600 .env
 ```
 
-## One command
+> 🔐 Never commit `.env`.
+
+## ⚡ One command
 
 `scripts/run.sh` installs Ansible and `sshpass`, loads `.env`, pings the servers and runs the playbook.
 
@@ -29,7 +41,15 @@ scripts/run.sh 2 <server> <user> <YYYY-MM-DD>
 scripts/run.sh 3
 ```
 
-## Bash scripts
+## 🛠️ Make
+
+```bash
+make help
+make day1 SERVER=stapp01 NAME=<user>    # Ansible
+make bash1 SERVER=stapp01 NAME=<user>   # Bash
+```
+
+## 🐚 Bash scripts
 
 The option without Ansible. Run them from the jump host (`sshpass` and `.env` required).
 
@@ -37,4 +57,15 @@ The option without Ansible. Run them from the jump host (`sshpass` and `.env` re
 Day1/script/script.sh <server> <user>
 Day2/script/script.sh <server> <user> <YYYY-MM-DD>
 Day3/script/script.sh
+```
+
+## 📁 Structure
+
+```
+DayN/
+├── Puzzle.md          # task
+├── Tutorial.md        # explanation
+├── ansible/           # playbook, inventory, config
+└── script/script.sh   # Bash solution
+scripts/               # shared: run.sh, lib.sh
 ```

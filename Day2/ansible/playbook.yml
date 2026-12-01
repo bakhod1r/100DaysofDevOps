@@ -1,4 +1,3 @@
----
 # ansible-playbook playbook.yml -e target=<server> -e username=<user> -e expiry=<YYYY-MM-DD>
 - name: Create temporary user with expiry date
   hosts: "{{ target | mandatory }}"

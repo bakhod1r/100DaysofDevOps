@@ -1,4 +1,3 @@
----
 # ansible-playbook playbook.yml -e target=<server> -e username=<user>
 - name: Create user with non-interactive shell
   hosts: "{{ target | mandatory }}"
