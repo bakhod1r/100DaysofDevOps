@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Usage: scripts/day3.sh   (runs on all app servers)
-source "$(dirname "$0")/lib.sh"
+# Usage: Day3/script/script.sh   (runs on all app servers)
+source "$(dirname "$0")/../../scripts/lib.sh"
 [ $# -eq 0 ] || die "Usage: $0"
 
 remote=$(cat <<'REMOTE'

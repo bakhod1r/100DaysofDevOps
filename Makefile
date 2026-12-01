@@ -1,30 +1,25 @@
 .DEFAULT_GOAL := help
-.PHONY: help day1 day2 day3 bash1 bash2 bash3 check encrypt decrypt
+.PHONY: help check encrypt decrypt
 
 help: ## Show this help
-	@grep -E '^[a-z0-9]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-8s %s\n", $$1, $$2}'
+	@grep -E '^[a-z0-9%]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-8s %s\n", $$1, $$2}'
 
-day1: ## Ansible: SERVER=stapp01 NAME=<user>
-	@./run.sh 1 '$(SERVER)' '$(NAME)'
+# Only the variables you set are passed on, in this order
+ARGS = $(if $(SERVER),'$(SERVER)') $(if $(NAME),'$(NAME)') $(if $(DATE),'$(DATE)')
 
-day2: ## Ansible: SERVER=stapp01 NAME=<user> DATE=YYYY-MM-DD
-	@./run.sh 2 '$(SERVER)' '$(NAME)' '$(DATE)'
+day%: FORCE ## Ansible for day N: [SERVER=stapp01 NAME=<user> DATE=YYYY-MM-DD]
+	@scripts/run.sh $* $(ARGS)
 
-day3: ## Ansible: all app servers
-	@./run.sh 3
+bash%: FORCE ## Bash for day N: same variables
+	@test -x Day$*/script/script.sh || { echo "No Day$*/script/script.sh" >&2; exit 1; }
+	@Day$*/script/script.sh $(ARGS)
 
-bash1: ## Bash: SERVER=stapp01 NAME=<user>
-	@scripts/day1.sh '$(SERVER)' '$(NAME)'
-
-bash2: ## Bash: SERVER=stapp01 NAME=<user> DATE=YYYY-MM-DD
-	@scripts/day2.sh '$(SERVER)' '$(NAME)' '$(DATE)'
-
-bash3: ## Bash: all app servers
-	@scripts/day3.sh
+# Always rebuild: pattern rules cannot be .PHONY, and day1 matches Day1/ on macOS
+FORCE:
 
 check: ## Syntax check of scripts and playbooks
-	@for f in run.sh scripts/*.sh; do bash -n $$f || exit 1; done
-	@for d in Day1 Day2 Day3; do (cd $$d/ansible && ansible-playbook --syntax-check playbook.yml -e target=stapp01) || exit 1; done
+	@for f in scripts/*.sh Day*/script/script.sh; do bash -n $$f || exit 1; done
+	@for d in Day*/ansible; do (cd $$d && ansible-playbook --syntax-check playbook.yml -e target=stapp01) || exit 1; done
 
 encrypt: ## Encrypt .env into secrets.env.vault
 	ansible-vault encrypt --output secrets.env.vault .env

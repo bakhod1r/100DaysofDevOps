@@ -2,3 +2,7 @@
 .DS_Store
 .claude/
 _site/
+
+# Secrets: only .env.example is tracked
+.env
+.env.local

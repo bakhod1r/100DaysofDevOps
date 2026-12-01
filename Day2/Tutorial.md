@@ -1,78 +1,80 @@
 <!-- {% raw %} -->
-# Day 2: Muddatli (vaqtinchalik) user yaratish
+# Day 2: Create a temporary user with an expiry date
 
-`<user>`, `<server>` va `<YYYY-MM-DD>` o'rniga lab'ingizdagi qiymatlarni yozing.
+[Home](../README.md) · [Puzzle](Puzzle.md) · [Playbook](ansible/playbook.yml) · [Script](script/script.sh)
 
-## Nazariya
+Replace `<user>`, `<server>` and `<YYYY-MM-DD>` with the values from your lab.
 
-- **Account expiry date** o'tgach, user tizimga kira olmaydi. User va uning fayllari o'chmaydi.
-- Sana `/etc/shadow` faylida 1970-01-01 dan beri o'tgan kunlar soni sifatida saqlanadi.
-- Bu parol muddati (password expiry) bilan bir narsa emas.
-- User nomini odatda kichik harflar bilan yozing.
+## Theory
 
-## 1-qism: Ansible'siz (qo'lda)
+- After the **account expiry date** passes, the user cannot log in. The user and their files are not deleted.
+- The date is stored in `/etc/shadow` as the number of days since 1970-01-01.
+- This is not the same as password expiry.
+- Usernames are normally written in lowercase.
 
-### 1. Serverga ulaning
+## Part 1: Without Ansible (manual)
 
-Jump host'dan:
+### 1. Connect to the server
+
+From the jump host:
 
 ```bash
 ssh <ssh_user>@<server>
 ```
 
-SSH user va parol `.env` faylida turadi.
+The SSH user and password are in the `.env` file.
 
-### 2. User bor-yo'qligini tekshiring
+### 2. Check whether the user exists
 
 ```bash
 id <user>
 ```
 
-### 3. Muddatli user yarating
+### 3. Create the user with an expiry date
 
 ```bash
 sudo useradd -e <YYYY-MM-DD> <user>
 ```
 
-`-e` account tugash sanasini belgilaydi.
+`-e` sets the account expiry date.
 
-User allaqachon bor bo'lsa:
+If the user already exists:
 
 ```bash
 sudo usermod -e <YYYY-MM-DD> <user>
 ```
 
-### 4. Natijani tekshiring
+### 4. Verify the result
 
 ```bash
 sudo chage -l <user>
 ```
 
-`Account expires` qatorida siz bergan sana turishi kerak.
+The `Account expires` line should show the date you set.
 
-`/etc/shadow` dagi xom qiymat (8-ustun):
+The raw value in `/etc/shadow` (column 8):
 
 ```bash
 sudo getent shadow <user> | cut -d: -f8
 ```
 
-## 2-qism: Ansible bilan
+## Part 2: With Ansible
 
-### Playbook tushuntirishi
+### Playbook explained
 
-| Qism | Ma'nosi |
+| Part | Meaning |
 |---|---|
-| `hosts: "{{ target \| mandatory }}"` | Server `-e target=...` bilan beriladi |
-| `become: true` | Task'lar `sudo` orqali bajariladi |
-| `ansible.builtin.user` va `expires` | `useradd -e` o'rnini bosadi |
-| `command: chage -l` | Natijani o'qiydi; `changed_when: false` o'zgarish yo'qligini bildiradi |
-| `ansible.builtin.debug` | Natijani ekranga chiqaradi |
+| `hosts: "{{ target \| mandatory }}"` | The server is passed with `-e target=...` |
+| `become: true` | Tasks run through `sudo` |
+| `ansible.builtin.user` with `expires` | Replaces `useradd -e` |
+| `command: chage -l` | Reads the result; `changed_when: false` marks it as read-only |
+| `ansible.builtin.debug` | Prints the result |
 
-`expires` sana matnini emas, **epoch sekundlarini** kutadi. Playbook `YYYY-MM-DD` ni o'zi aylantiradi. Soat 12:00 UTC tanlangan, shunda time zone farqi sanani surib yubormaydi.
+`expires` expects **epoch seconds**, not a date string. The playbook converts `YYYY-MM-DD` for you. It uses 12:00 UTC, so a time zone difference does not shift the date.
 
-### Ishga tushirish
+### Run it
 
-Repo papkasidan (Ansible va `sshpass` o'rnatilgan bo'lishi kerak):
+From the repository folder (Ansible and `sshpass` must be installed):
 
 ```bash
 set -a; source .env; set +a
@@ -82,5 +84,7 @@ ansible-playbook playbook.yml -e target=<server> -e username=<user> -e expiry=<Y
 ansible-playbook playbook.yml -e target=<server> -e username=<user> -e expiry=<YYYY-MM-DD>
 ```
 
-`PLAY RECAP` da `failed=0` bo'lishi va `Account expires` to'g'ri sanani ko'rsatishi kerak.
+`PLAY RECAP` should show `failed=0`, and `Account expires` should show the correct date.
+
+Or with one command (from the repository folder): `scripts/run.sh 2 <server> <user> <YYYY-MM-DD>`.
 <!-- {% endraw %} -->

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Usage: scripts/day1.sh <server> <username>
-source "$(dirname "$0")/lib.sh"
+# Usage: Day1/script/script.sh <server> <username>
+source "$(dirname "$0")/../../scripts/lib.sh"
 [ $# -eq 2 ] || die "Usage: $0 <server> <username>"
 check_server "$1"; check_user "$2"
 
