@@ -12,6 +12,16 @@ KodeKloud topshiriqlari: avval qo'lda, keyin Ansible bilan.
 
 `.env.example` dan `.env` yarating va qiymatlarni to'ldiring. `.env` git'ga qo'shilmaydi.
 
+## Bitta buyruq bilan
+
+`run.sh` Ansible va `sshpass` ni o'rnatadi, `.env` ni yuklaydi, ping qiladi va playbook'ni ishga tushiradi.
+
+```bash
+./run.sh 1 <server> <user>
+./run.sh 2 <server> <user> <YYYY-MM-DD>
+./run.sh 3
+```
+
 ## Bash scriptlar
 
 Ansible'siz variant. Jump host'dan ishga tushiriladi (`sshpass` va `.env` kerak).
