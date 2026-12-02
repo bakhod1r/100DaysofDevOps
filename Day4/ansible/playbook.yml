@@ -1,22 +1,26 @@
 # ansible-playbook playbook.yml
-- name: Make /tmp/xfusioncorp.sh executable for everyone on App Server 2
+- name: Make /tmp/xfusioncorp.sh readable and executable for everyone on App Server 2
   hosts: stapp02
   become: true
 
   tasks:
-    - name: Add execute permission for owner, group and others
+    # a shell script needs read as well as execute permission
+    - name: Add read and execute permission for owner, group and others
       ansible.builtin.file:
         path: /tmp/xfusioncorp.sh
-        mode: a+x
+        mode: a+rx
 
     - name: Read file mode
       ansible.builtin.stat:
         path: /tmp/xfusioncorp.sh
       register: script
 
-    - name: Verify everyone can execute it
+    - name: Verify everyone can read and execute it
       ansible.builtin.assert:
         that:
+          - script.stat.rusr
+          - script.stat.rgrp
+          - script.stat.roth
           - script.stat.xusr
           - script.stat.xgrp
           - script.stat.xoth

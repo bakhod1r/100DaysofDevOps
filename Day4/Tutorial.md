@@ -9,9 +9,9 @@ The task covers App Server 2 only: `stapp02`.
 
 - Every file has three permission sets: **owner** (`u`), **group** (`g`) and **others** (`o`). Each set has read (`r`), write (`w`) and execute (`x`).
 - `ls -l` shows them as ten characters, for example `-rw-r--r--`: the first is the file type, then three sets of three.
-- **Symbolic mode** changes only what you name. `chmod a+x` adds `x` for all (`a` = `u` + `g` + `o`) and keeps every other bit.
+- **Symbolic mode** changes only what you name. `chmod a+rx` adds `r` and `x` for all (`a` = `u` + `g` + `o`) and keeps every other bit.
 - **Numeric mode** sets all bits at once. `chmod 755` means `rwxr-xr-x`. It also overwrites the other bits, so use it only when you want that.
-- A shell script also needs **read** permission for whoever runs it directly, because the shell must read it. Check this if another user still gets `Permission denied`.
+- A shell script needs **read as well as execute** permission for whoever runs it directly, because the shell must read it. With `--x--x--x` (`111`) other users get `Permission denied`. The lab checks this too.
 
 ## Part 1: Without Ansible (manual)
 
@@ -29,12 +29,12 @@ ssh <ssh_user>@stapp02
 ls -l /tmp/xfusioncorp.sh
 ```
 
-Example before the change: `-rw-r--r-- 1 root root ... /tmp/xfusioncorp.sh`. There is no `x` anywhere.
+Example before the change: `---x--x--x` (`111`) or `-rw-r--r--`. Either way, at least one set is missing `r` or `x`.
 
-### 3. Add execute permission for everyone
+### 3. Add read and execute permission for everyone
 
 ```bash
-sudo chmod a+x /tmp/xfusioncorp.sh
+sudo chmod a+rx /tmp/xfusioncorp.sh
 ```
 
 ### 4. Verify the result
@@ -43,24 +43,24 @@ sudo chmod a+x /tmp/xfusioncorp.sh
 ls -l /tmp/xfusioncorp.sh
 ```
 
-Expected: `-rwxr-xr-x`, with `x` in all three sets.
+Expected: `r` and `x` in all three sets, for example `-rwxr-xr-x`.
 
 Run it as a different user to confirm:
 
 ```bash
-/tmp/xfusioncorp.sh
+sudo -u nobody /tmp/xfusioncorp.sh
 ```
 
 ## Part 2: With Ansible
 
 | Manual | In the playbook |
 |---|---|
-| `chmod a+x` | `file` module with `mode: a+x` |
+| `chmod a+rx` | `file` module with `mode: a+rx` |
 | `ls -l` | `stat` module |
-| Reading the result yourself | `assert` on `xusr`, `xgrp`, `xoth` |
+| Reading the result yourself | `assert` on `rusr`, `rgrp`, `roth`, `xusr`, `xgrp`, `xoth` |
 
 - `hosts: stapp02` limits the play to App Server 2.
-- `file` is idempotent: if `x` is already set for everyone, nothing changes.
+- `file` is idempotent: if `r` and `x` are already set for everyone, nothing changes.
 - If the file does not exist, the `file` task fails, so you notice the problem.
 
 ### Run it
@@ -81,14 +81,14 @@ Or with one command (from the repository folder): `scripts/run.sh 4`. It pings a
 
 ## Check yourself
 
-1. What is the difference between `chmod a+x` and `chmod 755`?
+1. What is the difference between `chmod a+rx` and `chmod 755`?
 2. Why can a script with `--x--x--x` still fail for other users?
 3. Why does the playbook not need a restart or handler?
 
 <details markdown="1">
 <summary>Answers</summary>
 
-1. `a+x` only adds `x` and keeps the other bits. `755` sets all nine bits.
+1. `a+rx` only adds `r` and `x` and keeps the other bits. `755` sets all nine bits.
 2. A script must be readable by whoever runs it directly, because the shell reads it.
 3. Permissions apply immediately; no service has to reload anything.
 
