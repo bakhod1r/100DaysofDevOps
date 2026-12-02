@@ -7,7 +7,7 @@
 # 🚀 100 Days of DevOps
 
 [![Deploy Pages](https://github.com/bakhod1r/100DaysofDevOps/actions/workflows/pages.yml/badge.svg)](https://github.com/bakhod1r/100DaysofDevOps/actions/workflows/pages.yml)
-![Progress](https://img.shields.io/badge/progress-3%2F100-blue)
+![Progress](https://img.shields.io/badge/progress-4%2F100-blue)
 ![KodeKloud](https://img.shields.io/badge/platform-KodeKloud-6f42c1)
 ![Ansible](https://img.shields.io/badge/Ansible-EE0000?logo=ansible&logoColor=white)
 ![Bash](https://img.shields.io/badge/Bash-4EAA25?logo=gnubash&logoColor=white)
@@ -16,13 +16,14 @@
 
 ## 📊 Status
 
-`███░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░` solutions written for **3 of 100** days
+`████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░` solutions written for **4 of 100** days
 
 | Day | Topic | Status | Task | Tutorial | Ansible | Bash |
 |:---:|---|:---:|:---:|:---:|:---:|:---:|
 | 1 | 👤 Non-interactive shell user | 🟡 Ready | [🧩](Day1/Puzzle.md) | [📘](Day1/Tutorial.md) | [🤖](Day1/ansible/playbook.yml) | [🐚](Day1/script/script.sh) |
 | 2 | ⏳ Temporary user | 🟡 Ready | [🧩](Day2/Puzzle.md) | [📘](Day2/Tutorial.md) | [🤖](Day2/ansible/playbook.yml) | [🐚](Day2/script/script.sh) |
 | 3 | 🔒 Disable SSH root login | 🟡 Ready | [🧩](Day3/Puzzle.md) | [📘](Day3/Tutorial.md) | [🤖](Day3/ansible/playbook.yml) | [🐚](Day3/script/script.sh) |
+| 4 | ▶️ Executable script permissions | 🟡 Ready | [🧩](Day4/Puzzle.md) | [📘](Day4/Tutorial.md) | [🤖](Day4/ansible/playbook.yml) | [🐚](Day4/script/script.sh) |
 
 **Legend:** ✅ passed in the KodeKloud lab · 🟡 solution ready, not yet confirmed in the lab · ⬜ not started
 
@@ -45,6 +46,7 @@ chmod 600 .env
 scripts/run.sh 1 <server> <user>
 scripts/run.sh 2 <server> <user> <YYYY-MM-DD>
 scripts/run.sh 3
+scripts/run.sh 4
 ```
 
 ## 🛠️ Make
@@ -63,6 +65,7 @@ The option without Ansible. Run them from the jump host (`sshpass` and `.env` re
 Day1/script/script.sh <server> <user>
 Day2/script/script.sh <server> <user> <YYYY-MM-DD>
 Day3/script/script.sh
+Day4/script/script.sh
 ```
 
 ## 📁 Structure
