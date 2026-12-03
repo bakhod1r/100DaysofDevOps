@@ -1,6 +1,6 @@
-# ansible-playbook playbook.yml
+# ansible-playbook playbook.yml [-e target=stapp02]
 - name: Make /tmp/xfusioncorp.sh readable and executable for everyone on App Server 2
-  hosts: stapp02
+  hosts: "{{ target | default('stapp02') }}"
   become: true
 
   tasks:

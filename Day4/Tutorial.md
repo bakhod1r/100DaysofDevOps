@@ -3,7 +3,7 @@
 
 [Home](../README.md) · [Puzzle](Puzzle.md) · [Playbook](ansible/playbook.yml) · [Script](script/script.sh)
 
-The task covers App Server 2 only: `stapp02`.
+The task names App Server 2 (`stapp02`). That is the default; you can pick another server with `SERVER=...` (see below).
 
 ## Theory
 
@@ -59,7 +59,7 @@ sudo -u nobody /tmp/xfusioncorp.sh
 | `ls -l` | `stat` module |
 | Reading the result yourself | `assert` on `rusr`, `rgrp`, `roth`, `xusr`, `xgrp`, `xoth` |
 
-- `hosts: stapp02` limits the play to App Server 2.
+- `hosts: "{{ target | default('stapp02') }}"` runs on `stapp02` unless you pass `-e target=<server>`.
 - `file` is idempotent: if `r` and `x` are already set for everyone, nothing changes.
 - If the file does not exist, the `file` task fails, so you notice the problem.
 
@@ -75,7 +75,13 @@ ansible-playbook playbook.yml --syntax-check
 ansible-playbook playbook.yml
 ```
 
-Or with one command (from the repository folder): `scripts/run.sh 4`. It pings all app servers, but the playbook changes only `stapp02`.
+Or with one command (from the repository folder):
+
+```bash
+scripts/run.sh 4              # default server: stapp02
+scripts/run.sh 4 stapp01      # another server
+make day4 SERVER=stapp01
+```
 
 `PLAY RECAP` should show `failed=0`. A second run shows `changed=0`.
 

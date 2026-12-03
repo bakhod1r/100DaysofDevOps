@@ -1,0 +1,31 @@
+# ansible-playbook playbook.yml [-e target=stapp02]
+- name: Install SELinux packages and disable SELinux permanently
+  hosts: "{{ target | default('stapp02') }}"
+  become: true
+
+  tasks:
+    - name: Install SELinux packages
+      ansible.builtin.package:
+        name:
+          - selinux-policy
+          - selinux-policy-targeted
+          - libselinux-utils
+          - policycoreutils
+        state: present
+
+    # Only the config file changes. The running mode stays as it is until the
+    # planned reboot, and no reboot is done here.
+    - name: Disable SELinux in the config file
+      ansible.builtin.lineinfile:
+        path: /etc/selinux/config
+        regexp: '^SELINUX='
+        line: SELINUX=disabled
+
+    - name: Read the config file setting
+      ansible.builtin.command: grep -E '^SELINUX=' /etc/selinux/config
+      register: selinux_config
+      changed_when: false
+
+    - name: Verify SELinux will be disabled after the reboot
+      ansible.builtin.assert:
+        that: "selinux_config.stdout_lines == ['SELINUX=disabled']"

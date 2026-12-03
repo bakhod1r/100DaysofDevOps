@@ -5,7 +5,8 @@ set -euo pipefail
 usage() {
   cat >&2 <<'USAGE'
 Usage:
-  scripts/run.sh <day>                               # all app servers
+  scripts/run.sh <day>                               # playbook's own servers
+  scripts/run.sh <day> <server>                      # one server
   scripts/run.sh <day> <server> <user>
   scripts/run.sh <day> <server> <user> <YYYY-MM-DD>
 USAGE
@@ -15,6 +16,8 @@ die() { echo "$*" >&2; exit 1; }
 
 case $# in
   1) target=app; args=() ;;
+  2) target=$2; args=(-e "target=$2")
+     [[ $2 =~ ^stapp0[1-3]$ ]] || die "Server must be stapp01, stapp02 or stapp03" ;;
   3|4) target=$2; args=(-e "target=$2" -e "username=$3")
        [[ $2 =~ ^stapp0[1-3]$ ]] || die "Server must be stapp01, stapp02 or stapp03"
        [[ $3 =~ ^[a-z_][a-z0-9_-]{0,31}$ ]] || die "Invalid username: $3"
