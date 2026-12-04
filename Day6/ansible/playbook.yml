@@ -9,11 +9,24 @@
         name: cronie
         state: present
 
-    - name: Start crond and enable it at boot
-      ansible.builtin.service:
-        name: crond
-        state: started
-        enabled: true
+    - name: Start crond
+      block:
+        - name: Start crond and enable it at boot
+          ansible.builtin.service:
+            name: crond
+            state: started
+            enabled: true
+      rescue:
+        # no working systemd on this host: start the daemon directly
+        - name: Start crond directly
+          ansible.builtin.command: /usr/sbin/crond
+          register: crond_direct
+          changed_when: crond_direct.rc == 0
+          failed_when: false
+
+    - name: Check that crond is running
+      ansible.builtin.command: pgrep -x crond
+      changed_when: false
 
     - name: Add the sample cron job for root
       ansible.builtin.cron:
