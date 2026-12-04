@@ -1,0 +1,32 @@
+# ansible-playbook playbook.yml [-e target=stapp01]
+- name: Install cronie, start crond and add a sample cron job
+  hosts: "{{ target | default('app') }}"
+  become: true
+
+  tasks:
+    - name: Install cronie
+      ansible.builtin.package:
+        name: cronie
+        state: present
+
+    - name: Start crond and enable it at boot
+      ansible.builtin.service:
+        name: crond
+        state: started
+        enabled: true
+
+    - name: Add the sample cron job for root
+      ansible.builtin.cron:
+        name: sample cron job
+        user: root
+        minute: "*/5"
+        job: echo hello > /tmp/cron_text
+
+    - name: Read root's crontab
+      ansible.builtin.command: crontab -l -u root
+      register: root_crontab
+      changed_when: false
+
+    - name: Verify the cron job exists
+      ansible.builtin.assert:
+        that: "'*/5 * * * * echo hello > /tmp/cron_text' in root_crontab.stdout_lines"
