@@ -1,0 +1,50 @@
+# Run on the jump host as thor:
+#   ansible-playbook playbook.yml [-e target=stapp01]
+- name: Create an SSH key for the current user on the controller
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Make sure ~/.ssh exists
+      ansible.builtin.file:
+        path: "{{ lookup('env', 'HOME') }}/.ssh"
+        state: directory
+        mode: "0700"
+
+    - name: Generate an RSA key if there is none
+      ansible.builtin.command: >
+        ssh-keygen -t rsa -b 4096 -N "" -f {{ lookup('env', 'HOME') }}/.ssh/id_rsa
+      args:
+        creates: "{{ lookup('env', 'HOME') }}/.ssh/id_rsa"
+
+- name: Authorize that key on the app servers
+  hosts: "{{ target | default('app') }}"
+  gather_facts: false
+  vars:
+    pubkey: "{{ lookup('file', lookup('env', 'HOME') + '/.ssh/id_rsa.pub') }}"
+  tasks:
+    - name: Make sure ~/.ssh exists
+      ansible.builtin.file:
+        path: "~/.ssh"
+        state: directory
+        mode: "0700"
+
+    - name: Add the public key to authorized_keys
+      ansible.builtin.lineinfile:
+        path: "~/.ssh/authorized_keys"
+        line: "{{ pubkey }}"
+        create: true
+        mode: "0600"
+
+- name: Prove that key login works without a password
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Log in with passwords disabled
+      ansible.builtin.command: >
+        ssh -o BatchMode=yes -o PasswordAuthentication=no
+        -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR
+        {{ hostvars[item].ansible_user }}@{{ item }} hostname
+      loop: "{{ groups['app'] if (target | default('app')) == 'app' else [target] }}"
+      changed_when: false
