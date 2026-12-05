@@ -7,7 +7,7 @@ The task covers **all three app servers**: `stapp01` (`tony`), `stapp02` (`steve
 
 ## Theory
 
-- Key login uses a **key pair**: the private key (`~/.ssh/id_rsa`) stays on the client, the public key (`id_rsa.pub`) goes into `~/.ssh/authorized_keys` on the server.
+- Key login uses a **key pair**: the private key (`~/.ssh/id_ed25519`) stays on the client, the public key (`id_ed25519.pub`) goes into `~/.ssh/authorized_keys` on the server.
 - The server proves nothing with a password: the client proves it owns the private key.
 - `ssh-copy-id` appends your public key to the remote `authorized_keys` and fixes permissions.
 - Permissions matter: `~/.ssh` must be `700`, `authorized_keys` must be `600`, or sshd ignores them.
@@ -18,10 +18,10 @@ The task covers **all three app servers**: `stapp01` (`tony`), `stapp02` (`steve
 ### 1. Generate a key as thor (jump host)
 
 ```bash
-ssh-keygen -t rsa -b 4096
+ssh-keygen -t ed25519
 ```
 
-Press Enter for all questions. Skip this if `~/.ssh/id_rsa` already exists.
+Press Enter for all questions. Skip this if `~/.ssh/id_ed25519` already exists.
 
 ### 2. Copy the key to each app server
 

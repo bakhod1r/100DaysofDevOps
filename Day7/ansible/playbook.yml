@@ -11,17 +11,17 @@
         state: directory
         mode: "0700"
 
-    - name: Generate an RSA key if there is none
+    - name: Generate an ed25519 key if there is none
       ansible.builtin.command: >
-        ssh-keygen -t rsa -b 4096 -N "" -f {{ lookup('env', 'HOME') }}/.ssh/id_rsa
+        ssh-keygen -t ed25519 -N "" -f {{ lookup('env', 'HOME') }}/.ssh/id_ed25519
       args:
-        creates: "{{ lookup('env', 'HOME') }}/.ssh/id_rsa"
+        creates: "{{ lookup('env', 'HOME') }}/.ssh/id_ed25519"
 
 - name: Authorize that key on the app servers
   hosts: "{{ target | default('app') }}"
   gather_facts: false
   vars:
-    pubkey: "{{ lookup('file', lookup('env', 'HOME') + '/.ssh/id_rsa.pub') }}"
+    pubkey: "{{ lookup('file', lookup('env', 'HOME') + '/.ssh/id_ed25519.pub') }}"
   tasks:
     - name: Make sure ~/.ssh exists
       ansible.builtin.file:
