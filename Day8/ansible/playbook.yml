@@ -1,0 +1,27 @@
+# Run on the jump host as thor:
+#   ansible-playbook playbook.yml
+- name: Install Ansible 4.8.0 globally with pip3
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Install ansible 4.8.0 for all users
+      ansible.builtin.pip:
+        name: ansible
+        version: "4.8.0"
+        executable: pip3
+
+    - name: Read the installed version
+      ansible.builtin.command: pip3 show ansible
+      register: pip_show
+      changed_when: false
+
+    - name: Check that the version is 4.8.0
+      ansible.builtin.assert:
+        that: "'Version: 4.8.0' in pip_show.stdout"
+        fail_msg: "ansible 4.8.0 is not installed"
+
+    - name: Check that ansible is on the global PATH
+      ansible.builtin.command: ansible --version
+      changed_when: false

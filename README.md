@@ -7,7 +7,7 @@
 # 🚀 100 Days of DevOps
 
 [![Deploy Pages](https://github.com/bakhod1r/100DaysofDevOps/actions/workflows/pages.yml/badge.svg)](https://github.com/bakhod1r/100DaysofDevOps/actions/workflows/pages.yml)
-![Progress](https://img.shields.io/badge/progress-7%2F100-blue)
+![Progress](https://img.shields.io/badge/progress-8%2F100-blue)
 ![KodeKloud](https://img.shields.io/badge/platform-KodeKloud-6f42c1)
 ![Ansible](https://img.shields.io/badge/Ansible-EE0000?logo=ansible&logoColor=white)
 ![Bash](https://img.shields.io/badge/Bash-4EAA25?logo=gnubash&logoColor=white)
@@ -16,7 +16,7 @@
 
 ## 📊 Status
 
-`███████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░` solutions written for **7 of 100** days
+`████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░` solutions written for **8 of 100** days
 
 | Day | Topic | Status | Task | Tutorial | Ansible | Bash |
 |:---:|---|:---:|:---:|:---:|:---:|:---:|
@@ -27,6 +27,7 @@
 | 5 | 🛡️ Disable SELinux | 🟡 Ready | [🧩](Day5/Puzzle.md) | [📘](Day5/Tutorial.md) | [🤖](Day5/ansible/playbook.yml) | [🐚](Day5/script/script.sh) |
 | 6 | ⏰ Cron job | 🟡 Ready | [🧩](Day6/Puzzle.md) | [📘](Day6/Tutorial.md) | [🤖](Day6/ansible/playbook.yml) | [🐚](Day6/script/script.sh) |
 | 7 | 🔑 Password-less SSH | 🟡 Ready | [🧩](Day7/Puzzle.md) | [📘](Day7/Tutorial.md) | [🤖](Day7/ansible/playbook.yml) | [🐚](Day7/script/script.sh) |
+| 8 | 📦 Install Ansible | 🟡 Ready | [🧩](Day8/Puzzle.md) | [📘](Day8/Tutorial.md) | [🤖](Day8/ansible/playbook.yml) | [🐚](Day8/script/script.sh) |
 
 **Legend:** ✅ passed in the KodeKloud lab · 🟡 solution ready, not yet confirmed in the lab · ⬜ not started
 
@@ -53,6 +54,7 @@ scripts/run.sh 4 [server]      # default stapp02
 scripts/run.sh 5 [server]      # default stapp02
 scripts/run.sh 6 [server]      # default all app servers
 scripts/run.sh 7 [server]      # default all app servers
+scripts/run.sh 8               # jump host only
 ```
 
 ## 🛠️ Make
@@ -76,6 +78,7 @@ Day4/script/script.sh [server]
 Day5/script/script.sh [server]
 Day6/script/script.sh [server]
 Day7/script/script.sh [server]
+Day8/script/script.sh
 ```
 
 ## 📁 Structure

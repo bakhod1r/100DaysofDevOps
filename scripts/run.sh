@@ -53,8 +53,10 @@ install_pkg sshpass sshpass
 set -a; source "$root/.env"; set +a
 cd "$root/Day$1/ansible"
 
-echo "== ping"
-ansible "$target" -m ping
+if [ "$1" != 8 ]; then  # Day 8 runs on the jump host only
+  echo "== ping"
+  ansible "$target" -m ping
+fi
 echo "== playbook"
 # ${args[@]+...} keeps empty arrays safe on old bash
 ansible-playbook playbook.yml ${args[@]+"${args[@]}"}
