@@ -1,0 +1,50 @@
+# ansible-playbook playbook.yml
+- name: Find why mariadb is down on the database server and start it
+  hosts: "{{ target | default('db') }}"
+  become: true
+
+  tasks:
+    - name: Read the current state of mariadb
+      ansible.builtin.command: systemctl is-active mariadb
+      register: before
+      changed_when: false
+      failed_when: false
+
+    - name: Show the state before the fix
+      ansible.builtin.debug:
+        msg: "mariadb is {{ before.stdout }}"
+
+    # the most common cause: the data directory is not owned by the mysql user
+    - name: Give the data directory back to the mysql user
+      ansible.builtin.file:
+        path: /var/lib/mysql
+        state: directory
+        owner: mysql
+        group: mysql
+        recurse: true
+
+    - name: Start mariadb and enable it at boot
+      block:
+        - name: Start mariadb
+          ansible.builtin.service:
+            name: mariadb
+            state: started
+            enabled: true
+      rescue:
+        - name: Read the mariadb log
+          ansible.builtin.command: journalctl -xeu mariadb --no-pager -n 30
+          register: mariadb_log
+          changed_when: false
+
+        - name: Stop here and show why mariadb did not start
+          ansible.builtin.fail:
+            msg: "{{ mariadb_log.stdout_lines }}"
+
+    - name: Read the state after the fix
+      ansible.builtin.command: systemctl is-active mariadb
+      register: after
+      changed_when: false
+
+    - name: Check that mariadb is active
+      ansible.builtin.assert:
+        that: after.stdout == 'active'

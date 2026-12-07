@@ -15,7 +15,7 @@ USAGE
 die() { echo "$*" >&2; exit 1; }
 
 case $# in
-  1) target=app; args=() ;;
+  1) target=all; args=() ;;
   2) target=$2; args=(-e "target=$2")
      [[ $2 =~ ^stapp0[1-3]$ ]] || die "Server must be stapp01, stapp02 or stapp03" ;;
   3|4) target=$2; args=(-e "target=$2" -e "username=$3")
