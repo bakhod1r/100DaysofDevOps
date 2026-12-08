@@ -43,6 +43,6 @@ app_ssh 'cat > /scripts/media_archive.sh && chmod 755 /scripts/media_archive.sh'
 
 # 5. run it once as tony, the way the check does
 echo "== run as $STAPP01_USER"
-app_ssh 'ssh -o BatchMode=yes ststor01 true && /scripts/media_archive.sh'
+app_ssh "ssh -o BatchMode=yes $STSTOR01_USER@ststor01 true && /scripts/media_archive.sh"
 SSHPASS="$STSTOR01_PASSWORD" sshpass -e ssh "${opts[@]}" "$stor" 'ls -l /archives/xfusioncorp_media.zip'
 echo "OK"
