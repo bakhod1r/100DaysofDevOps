@@ -1,0 +1,94 @@
+# ansible-playbook playbook.yml
+- name: Prepare App Server 1 and give tony a key
+  hosts: stapp01
+  tasks:
+    - name: Install zip
+      ansible.builtin.package:
+        name: zip
+        state: present
+      become: true
+
+    - name: Let tony write to /scripts and /archives
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        owner: "{{ ansible_user }}"
+        group: "{{ ansible_user }}"
+      loop: [/scripts, /archives]
+      become: true
+
+    - name: Make sure ~/.ssh exists
+      ansible.builtin.file:
+        path: ~/.ssh
+        state: directory
+        mode: "0700"
+
+    - name: Generate an ed25519 key for tony if there is none
+      ansible.builtin.command: ssh-keygen -q -t ed25519 -N "" -f ~/.ssh/id_ed25519
+      args:
+        creates: ~/.ssh/id_ed25519
+
+    - name: Read the public key
+      ansible.builtin.slurp:
+        src: ~/.ssh/id_ed25519.pub
+      register: pubkey
+
+    - name: Trust the storage server host key, so scp never asks
+      ansible.builtin.shell: >
+        ssh-keygen -F ststor01 >/dev/null ||
+        ssh-keyscan -t ed25519 ststor01 >> ~/.ssh/known_hosts
+      changed_when: false
+
+- name: Authorize tony's key for natasha on the storage server
+  hosts: ststor01
+  tasks:
+    - name: Let natasha write to /archives
+      ansible.builtin.file:
+        path: /archives
+        state: directory
+        owner: "{{ ansible_user }}"
+        group: "{{ ansible_user }}"
+      become: true
+
+    - name: Make sure ~/.ssh exists
+      ansible.builtin.file:
+        path: ~/.ssh
+        state: directory
+        mode: "0700"
+
+    - name: Add the key to authorized_keys
+      ansible.builtin.lineinfile:
+        path: ~/.ssh/authorized_keys
+        line: "{{ hostvars['stapp01'].pubkey.content | b64decode | trim }}"
+        create: true
+        mode: "0600"
+
+- name: Install the script and run it once as tony
+  hosts: stapp01
+  tasks:
+    - name: Copy media_archive.sh to /scripts
+      ansible.builtin.copy:
+        src: ../media_archive.sh
+        dest: /scripts/media_archive.sh
+        mode: "0755"
+
+    - name: Run the script as tony (no sudo)
+      ansible.builtin.command: /scripts/media_archive.sh
+      register: run
+      changed_when: true
+
+    - name: Show the result
+      ansible.builtin.debug:
+        msg: "{{ run.stdout }}"
+
+- name: Check that the archive reached the storage server
+  hosts: ststor01
+  tasks:
+    - name: Look for the archive
+      ansible.builtin.stat:
+        path: /archives/xfusioncorp_media.zip
+      register: archive
+
+    - name: Assert it exists
+      ansible.builtin.assert:
+        that: archive.stat.exists

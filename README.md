@@ -29,6 +29,7 @@
 | 7 | 🔑 Password-less SSH | 🟡 Ready | [🧩](Day7/Puzzle.md) | [📘](Day7/Tutorial.md) | [🤖](Day7/ansible/playbook.yml) | [🐚](Day7/script/script.sh) |
 | 8 | 📦 Install Ansible | 🟡 Ready | [🧩](Day8/Puzzle.md) | [📘](Day8/Tutorial.md) | [🤖](Day8/ansible/playbook.yml) | [🐚](Day8/script/script.sh) |
 | 9 | 🗄️ MariaDB troubleshooting | 🟡 Ready | [🧩](Day9/Puzzle.md) | [📘](Day9/Tutorial.md) | [🤖](Day9/ansible/playbook.yml) | [🐚](Day9/script/script.sh) |
+| 10 | 🗜️ Archive script with scp | 🟡 Ready | [🧩](Day10/Puzzle.md) | [📘](Day10/Tutorial.md) | [🤖](Day10/ansible/playbook.yml) | [🐚](Day10/script/script.sh) |
 
 **Legend:** ✅ passed in the KodeKloud lab · 🟡 solution ready, not yet confirmed in the lab · ⬜ not started
 
@@ -82,6 +83,7 @@ Day6/script/script.sh [server]
 Day7/script/script.sh [server]
 Day8/script/script.sh
 Day9/script/script.sh
+Day10/script/script.sh
 ```
 
 ## 📁 Structure
