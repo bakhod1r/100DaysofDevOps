@@ -17,9 +17,10 @@ app_ssh() { SSHPASS="$STAPP01_PASSWORD" sshpass -e ssh "${opts[@]}" "$app" "$@";
 run_as_root stapp01 "
 set -e
 command -v zip >/dev/null || yum install -y zip
+mkdir -p /scripts /archives
 chown $STAPP01_USER:$STAPP01_USER /scripts /archives
 "
-run_as_root ststor01 "chown $STSTOR01_USER:$STSTOR01_USER /archives"
+run_as_root ststor01 "mkdir -p /archives && chown $STSTOR01_USER:$STSTOR01_USER /archives"
 
 # 2. key for tony on stapp01, and the storage server in tony's known_hosts
 echo "== key for $app"
