@@ -20,6 +20,21 @@
         replace: '\1port="{{ port }}"\2'
       notify: Restart tomcat
 
+    # SELinux blocks tomcat on ports it does not know (6000 belongs to X11)
+    - name: Install semanage
+      ansible.builtin.package:
+        name: policycoreutils-python-utils
+        state: present
+      when: ansible_selinux.status == 'enabled'
+
+    - name: Allow the port in SELinux
+      ansible.builtin.shell: >
+        semanage port -a -t http_port_t -p tcp {{ port }} 2>/dev/null ||
+        semanage port -m -t http_port_t -p tcp {{ port }}
+      when: ansible_selinux.status == 'enabled'
+      changed_when: true
+      notify: Restart tomcat
+
     - name: Look for an old ROOT folder
       ansible.builtin.stat:
         path: "{{ webapps }}/ROOT"

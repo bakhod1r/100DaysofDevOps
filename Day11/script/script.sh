@@ -25,6 +25,11 @@ rpm -q tomcat >/dev/null || yum install -y tomcat
 # HTTP connector only (the one with protocol="HTTP/1.1"); works from 8080 or an old port
 sed -i -E '/<Connector[^>]*protocol="HTTP\/1\.1"/ s/port="[0-9]+"/port="PORT"/' /etc/tomcat/server.xml
 grep -q 'port="PORT"' /etc/tomcat/server.xml
+# SELinux blocks tomcat on ports it does not know (6000 belongs to X11)
+if [ "$(getenforce 2>/dev/null)" = Enforcing ]; then
+  command -v semanage >/dev/null || yum install -y policycoreutils-python-utils
+  semanage port -a -t http_port_t -p tcp PORT 2>/dev/null || semanage port -m -t http_port_t -p tcp PORT
+fi
 webapps=/var/lib/tomcat/webapps
 systemctl stop tomcat || true
 # an old ROOT folder would win over the new war: move it out of webapps
@@ -38,6 +43,7 @@ for _ in $(seq 1 30); do
   sleep 2
 done
 echo "HTTP $code"
+[ "$code" = 200 ] || { ss -ltnp | grep java || true; tail -20 /var/log/tomcat/catalina.*.log 2>/dev/null || journalctl -u tomcat -n 20 --no-pager; }
 [ "$code" = 200 ]
 REMOTE
 )
