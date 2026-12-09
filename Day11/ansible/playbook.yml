@@ -1,10 +1,11 @@
 # Run on the jump host (ROOT.war is in its /tmp):
-#   ansible-playbook playbook.yml [-e target=stapp03]
+#   ansible-playbook playbook.yml [-e target=stapp02 -e port=3001]
 - name: Install tomcat on port 3000 and deploy ROOT.war
   hosts: "{{ target | default('app') }}"
   become: true
   vars:
     webapps: /var/lib/tomcat/webapps
+    port: 3000
 
   tasks:
     - name: Install tomcat
@@ -12,11 +13,11 @@
         name: tomcat
         state: present
 
-    - name: Move the HTTP connector from 8080 to 3000
+    - name: Move the HTTP connector to the port
       ansible.builtin.replace:
         path: /etc/tomcat/server.xml
-        regexp: 'port="8080"'
-        replace: 'port="3000"'
+        regexp: '(<Connector[^>]*?)port="\d+"(\s+protocol="HTTP/1\.1")'
+        replace: '\1port="{{ port }}"\2'
       notify: Restart tomcat
 
     - name: Look for an old ROOT folder
@@ -58,7 +59,7 @@
   tasks:
     - name: Wait until the page answers 200
       ansible.builtin.uri:
-        url: "http://{{ item }}:3000"
+        url: "http://{{ item }}:{{ port | default(3000) }}"
       register: page
       until: page.status == 200
       retries: 30
