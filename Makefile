@@ -1,18 +1,24 @@
 .DEFAULT_GOAL := help
-.PHONY: help check encrypt decrypt
+.PHONY: help init check encrypt decrypt
 
 help: ## Show this help
 	@grep -E '^[a-z0-9%]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-8s %s\n", $$1, $$2}'
 
 # Only the variables you set are passed on, in this order
-ARGS = $(if $(SERVER),'$(SERVER)') $(if $(NAME),'$(NAME)') $(if $(DATE),'$(DATE)')
+ARGS = $(if $(SERVER),'$(SERVER)') $(if $(NAME),'$(NAME)') $(if $(DATE),'$(DATE)') $(if $(PORT),'$(PORT)')
+export PORT
 
-day%: FORCE ## Ansible for day N: [SERVER=stapp01 NAME=<user> DATE=YYYY-MM-DD]
+day%: FORCE ## Ansible for day N: [SERVER=stapp01 NAME=<user> DATE=YYYY-MM-DD PORT=3000]
 	@scripts/run.sh $* $(ARGS)
 
 bash%: FORCE ## Bash for day N: same variables
 	@test -x Day$*/script/script.sh || { echo "No Day$*/script/script.sh" >&2; exit 1; }
 	@Day$*/script/script.sh $(ARGS)
+
+init: ## First run: create .env from .env.example, make scripts executable
+	@test -f .env || { cp .env.example .env && chmod 600 .env && echo "Created .env"; }
+	@chmod +x scripts/*.sh Day*/script/script.sh
+	@echo "Ready. Example: make day11 SERVER=stapp03 PORT=6100"
 
 # Always rebuild: pattern rules cannot be .PHONY, and day1 matches Day1/ on macOS
 FORCE:

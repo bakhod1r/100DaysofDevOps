@@ -28,6 +28,8 @@ case $# in
   *) usage ;;
 esac
 
+[ -z "${PORT:-}" ] || { [[ $PORT =~ ^[0-9]{2,5}$ ]] || die "Invalid port: $PORT"; args+=(-e "port=$PORT"); }
+
 root="$(cd "$(dirname "$0")/.." && pwd)"
 [[ $1 =~ ^[0-9]+$ ]] && [ -f "$root/Day$1/ansible/playbook.yml" ] || die "No playbook for day: $1"
 if [ ! -f "$root/.env" ]; then
