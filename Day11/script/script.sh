@@ -1,9 +1,14 @@
 #!/usr/bin/env bash
 # Usage: Day11/script/script.sh [server] [port]   (default: stapp03 3000)
+#        Day11/script/script.sh http://stapp01:8088
 # Run on the jump host. Installs tomcat, moves it to the port,
 # deploys /tmp/ROOT.war from the jump host as the root app.
 source "$(dirname "$0")/../../scripts/lib.sh"
-[ $# -le 2 ] || die "Usage: $0 [server] [port]"
+# also accepts the URL from the task: http://stapp01:8088
+if [ $# -eq 1 ] && [[ $1 == *:* ]]; then
+  hp=${1#*://}; hp=${hp%/}; set -- "${hp%%:*}" "${hp##*:}"
+fi
+[ $# -le 2 ] || die "Usage: $0 [server] [port] | $0 http://server:port"
 server=${1:-stapp03}; check_server "$server"
 port=${2:-3000}; [[ $port =~ ^[0-9]{2,5}$ ]] || die "Invalid port: $port"
 [ -f /tmp/ROOT.war ] || die "No /tmp/ROOT.war on this host"
