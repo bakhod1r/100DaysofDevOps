@@ -1,0 +1,66 @@
+# Run on the jump host (ROOT.war is in its /tmp):
+#   ansible-playbook playbook.yml [-e target=stapp03]
+- name: Install tomcat on port 3000 and deploy ROOT.war
+  hosts: "{{ target | default('app') }}"
+  become: true
+  vars:
+    webapps: /var/lib/tomcat/webapps
+
+  tasks:
+    - name: Install tomcat
+      ansible.builtin.package:
+        name: tomcat
+        state: present
+
+    - name: Move the HTTP connector from 8080 to 3000
+      ansible.builtin.replace:
+        path: /etc/tomcat/server.xml
+        regexp: 'port="8080"'
+        replace: 'port="3000"'
+      notify: Restart tomcat
+
+    - name: Look for an old ROOT folder
+      ansible.builtin.stat:
+        path: "{{ webapps }}/ROOT"
+      register: old_root
+
+    # an unpacked ROOT folder would win over the new war
+    - name: Move the old ROOT folder out of webapps
+      ansible.builtin.command: mv {{ webapps }}/ROOT /tmp/ROOT.old
+      when: old_root.stat.exists and old_root.stat.isdir
+      notify: Restart tomcat
+
+    - name: Copy ROOT.war from the jump host
+      ansible.builtin.copy:
+        src: /tmp/ROOT.war
+        dest: "{{ webapps }}/ROOT.war"
+        owner: tomcat
+        group: tomcat
+        mode: "0644"
+      notify: Restart tomcat
+
+    - name: Start tomcat and enable it at boot
+      ansible.builtin.service:
+        name: tomcat
+        state: started
+        enabled: true
+
+  handlers:
+    - name: Restart tomcat
+      ansible.builtin.service:
+        name: tomcat
+        state: restarted
+
+- name: Check the base URL from the jump host
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Wait until the page answers 200
+      ansible.builtin.uri:
+        url: "http://{{ item }}:3000"
+      register: page
+      until: page.status == 200
+      retries: 30
+      delay: 2
+      loop: "{{ groups['app'] if (target | default('app')) == 'app' else [target] }}"
