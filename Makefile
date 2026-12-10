@@ -16,17 +16,16 @@ ARGS = $(if $(SERVER),'$(SERVER)') $(if $(NAME),'$(NAME)') $(if $(DATE),'$(DATE)
 # PORT goes to run.sh as an env var, to the bash scripts as the last argument
 export PORT
 
-day%: FORCE ## Ansible for day N: [SERVER=stapp01 NAME=<user> DATE=YYYY-MM-DD PORT=3000 | URL=http://stapp01:8088]
+day%: init FORCE ## Ansible for day N: [SERVER=stapp01 NAME=<user> DATE=YYYY-MM-DD PORT=3000 | URL=http://stapp01:8088]
 	@scripts/run.sh $* $(ARGS)
 
-bash%: FORCE ## Bash for day N: same variables
+bash%: init FORCE ## Bash for day N: same variables
 	@test -x Day$*/script/script.sh || { echo "No Day$*/script/script.sh" >&2; exit 1; }
 	@Day$*/script/script.sh $(ARGS) $(if $(PORT),'$(PORT)')
 
-init: ## First run: create .env from .env.example, make scripts executable
+init: ## Create .env from .env.example, make scripts executable (day/bash run it first)
 	@test -f .env || { cp .env.example .env && chmod 600 .env && echo "Created .env"; }
 	@chmod +x scripts/*.sh Day*/script/script.sh
-	@echo "Ready. Example: make day11 SERVER=stapp03 PORT=6100"
 
 # Always rebuild: pattern rules cannot be .PHONY, and day1 matches Day1/ on macOS
 FORCE:
