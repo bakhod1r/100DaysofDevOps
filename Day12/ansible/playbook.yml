@@ -1,9 +1,9 @@
-# ansible-playbook playbook.yml [-e port=3003] [-e target=stapp01]
+# ansible-playbook playbook.yml [-e app_port=3003] [-e target=stapp01]
 - name: Make Apache answer on the port on the app servers
   hosts: "{{ target | default('app') }}"
   become: true
   vars:
-    port: 3003
+    app_port: 3003
 
   tasks:
     - name: Install httpd
@@ -13,7 +13,7 @@
 
     - name: Find programs other than httpd on the port
       ansible.builtin.shell: |
-        for pid in $(ss -ltnpH "sport = :{{ port }}" | grep -o 'pid=[0-9]*' | cut -d= -f2 | sort -u); do
+        for pid in $(ss -ltnpH "sport = :{{ app_port }}" | grep -o 'pid=[0-9]*' | cut -d= -f2 | sort -u); do
           [ "$(ps -o comm= -p $pid)" = httpd ] || echo "$pid $(ps -o unit= -p $pid | tr -d ' ')"
         done
       register: squatters
@@ -46,7 +46,7 @@
       ansible.builtin.lineinfile:
         path: /etc/httpd/conf/httpd.conf
         regexp: '^\s*Listen\s'
-        line: "Listen {{ port }}"
+        line: "Listen {{ app_port }}"
 
     - name: Check the Apache config
       ansible.builtin.command: httpd -t
@@ -55,8 +55,8 @@
     - name: Allow httpd on the port in SELinux
       ansible.builtin.shell: >
         command -v semanage >/dev/null || yum install -y policycoreutils-python-utils;
-        semanage port -a -t http_port_t -p tcp {{ port }} 2>/dev/null ||
-        semanage port -m -t http_port_t -p tcp {{ port }} || true
+        semanage port -a -t http_port_t -p tcp {{ app_port }} 2>/dev/null ||
+        semanage port -m -t http_port_t -p tcp {{ app_port }} || true
       when: ansible_selinux.status == 'enabled'
       changed_when: false
 
@@ -76,7 +76,7 @@
 
     - name: Open the port in firewalld
       ansible.builtin.shell: >
-        firewall-cmd --permanent --add-port={{ port }}/tcp && firewall-cmd --reload
+        firewall-cmd --permanent --add-port={{ app_port }}/tcp && firewall-cmd --reload
       when: ansible_facts.services['firewalld.service'].state | default('') == 'running'
 
     # insert at the top, above any REJECT rule; nothing is flushed
@@ -84,7 +84,7 @@
       ansible.builtin.iptables:
         chain: INPUT
         protocol: tcp
-        destination_port: "{{ port }}"
+        destination_port: "{{ app_port }}"
         ctstate: [NEW]
         jump: ACCEPT
         action: insert
@@ -101,10 +101,10 @@
   connection: local
   gather_facts: false
   vars:
-    port: 3003
+    app_port: 3003
   tasks:
     - name: curl the port
       ansible.builtin.uri:
-        url: "http://{{ item }}:{{ port }}/"
+        url: "http://{{ item }}:{{ app_port }}/"
         status_code: [200, 301, 302, 403]
       loop: "{{ groups['app'] if (target | default('app')) == 'app' else [target] }}"

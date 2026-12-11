@@ -1,11 +1,11 @@
 # Run on the jump host (ROOT.war is in its /tmp):
-#   ansible-playbook playbook.yml [-e target=stapp02 -e port=3001]
+#   ansible-playbook playbook.yml [-e target=stapp02 -e app_port=3001]
 - name: Install tomcat on port 3000 and deploy ROOT.war
   hosts: "{{ target | default('app') }}"
   become: true
   vars:
     webapps: /var/lib/tomcat/webapps
-    port: 3000
+    app_port: 3000
 
   tasks:
     - name: Install tomcat
@@ -17,7 +17,7 @@
       ansible.builtin.replace:
         path: /etc/tomcat/server.xml
         regexp: '(<Connector[^>]*?)port="\d+"(\s+protocol="HTTP/1\.1")'
-        replace: '\1port="{{ port }}"\2'
+        replace: '\1port="{{ app_port }}"\2'
       notify: Restart tomcat
 
     # SELinux blocks tomcat on ports it does not know (6000 belongs to X11)
@@ -29,8 +29,8 @@
 
     - name: Allow the port in SELinux
       ansible.builtin.shell: >
-        semanage port -a -t http_port_t -p tcp {{ port }} 2>/dev/null ||
-        semanage port -m -t http_port_t -p tcp {{ port }}
+        semanage port -a -t http_port_t -p tcp {{ app_port }} 2>/dev/null ||
+        semanage port -m -t http_port_t -p tcp {{ app_port }}
       when: ansible_selinux.status == 'enabled'
       changed_when: true
       notify: Restart tomcat
@@ -74,7 +74,7 @@
   tasks:
     - name: Wait until the page answers 200
       ansible.builtin.uri:
-        url: "http://{{ item }}:{{ port | default(3000) }}"
+        url: "http://{{ item }}:{{ app_port | default(3000) }}"
       register: page
       until: page.status == 200
       retries: 30

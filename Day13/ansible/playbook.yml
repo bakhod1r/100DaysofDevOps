@@ -1,0 +1,66 @@
+# ansible-playbook playbook.yml [-e app_port=6400] [-e target=stapp01]
+- name: Allow the port only from the load balancer, keep it after reboot
+  hosts: "{{ target | default('app') }}"
+  become: true
+  gather_facts: false
+  vars:
+    app_port: 6400
+
+  tasks:
+    # iptables gives the command, iptables-services gives the service and the saved file
+    - name: Install iptables and iptables-services
+      ansible.builtin.package:
+        name: [iptables, iptables-services]
+        state: present
+
+    # start first: the start loads /etc/sysconfig/iptables and would drop rules added before it
+    - name: Start iptables and enable it at boot
+      ansible.builtin.service:
+        name: iptables
+        state: started
+        enabled: true
+
+    - name: Find the IP of stlb01
+      ansible.builtin.shell: getent ahostsv4 stlb01 | awk 'NR==1{print $1}'
+      register: lbr
+      changed_when: false
+      failed_when: lbr.stdout == ''
+
+    # inserted in reverse: after both, ACCEPT is rule 1 and REJECT is rule 2
+    - name: Reject the port for everyone else
+      ansible.builtin.iptables:
+        chain: INPUT
+        protocol: tcp
+        destination_port: "{{ app_port }}"
+        jump: REJECT
+        reject_with: icmp-port-unreachable
+        action: insert
+        rule_num: "1"
+      register: block
+
+    - name: Accept the port from the load balancer
+      ansible.builtin.iptables:
+        chain: INPUT
+        protocol: tcp
+        destination_port: "{{ app_port }}"
+        source: "{{ lbr.stdout }}/32"
+        jump: ACCEPT
+        action: insert
+        rule_num: "1"
+      register: allow
+
+    - name: Save the rules to /etc/sysconfig/iptables
+      ansible.builtin.shell: iptables-save > /etc/sysconfig/iptables
+      when: block is changed or allow is changed
+
+    - name: Read the saved rules
+      ansible.builtin.command: grep -- '--dport {{ app_port }}' /etc/sysconfig/iptables
+      register: saved
+      changed_when: false
+
+    - name: Check the order (ACCEPT before REJECT)
+      ansible.builtin.assert:
+        that:
+          - saved.stdout_lines | length == 2
+          - "'ACCEPT' in saved.stdout_lines[0]"
+          - "'REJECT' in saved.stdout_lines[1]"
