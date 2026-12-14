@@ -33,6 +33,7 @@
 | 11 | 🐱 Tomcat on port 3000 | 🟡 Ready | [🧩](Day11/Puzzle.md) | [📘](Day11/Tutorial.md) | [🤖](Day11/ansible/playbook.yml) | [🐚](Day11/script/script.sh) |
 | 12 | 🌐 Apache port 3003 unreachable | 🟡 Ready | [🧩](Day12/Puzzle.md) | [📘](Day12/Tutorial.md) | [🤖](Day12/ansible/playbook.yml) | [🐚](Day12/script/script.sh) |
 | 13 | 🧱 iptables: port only for LBR | 🟡 Ready | [🧩](Day13/Puzzle.md) | [📘](Day13/Tutorial.md) | [🤖](Day13/ansible/playbook.yml) | [🐚](Day13/script/script.sh) |
+| 14 | 🩺 Apache down: port 5004 taken | 🟡 Ready | [🧩](Day14/Puzzle.md) | [📘](Day14/Tutorial.md) | [🤖](Day14/ansible/playbook.yml) | [🐚](Day14/script/script.sh) |
 
 **Legend:** ✅ passed in the KodeKloud lab · 🟡 solution ready, not yet confirmed in the lab · ⬜ not started
 
@@ -90,6 +91,7 @@ Day10/script/script.sh
 Day11/script/script.sh [server] [port]
 Day12/script/script.sh [server] [port]
 Day13/script/script.sh [server] [port]
+Day14/script/script.sh [server] [port]
 ```
 
 ## 📁 Structure

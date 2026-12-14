@@ -1,0 +1,105 @@
+# ansible-playbook playbook.yml [-e app_port=5004] [-e target=stapp01]
+- name: Make Apache run on the port on the app servers
+  hosts: "{{ target | default('app') }}"
+  become: true
+  vars:
+    app_port: 5004
+
+  tasks:
+    - name: Install httpd
+      ansible.builtin.package:
+        name: httpd
+        state: present
+
+    # the faulty host answers "failed" or "inactive" here
+    - name: Read the httpd state before the fix
+      ansible.builtin.command: systemctl is-active httpd
+      register: before
+      changed_when: false
+      failed_when: false
+
+    - name: Show the httpd state before the fix
+      ansible.builtin.debug:
+        msg: "httpd before: {{ before.stdout }}"
+
+    # one line per program: "<pid> <systemd unit>"
+    - name: Find programs other than httpd on the port
+      ansible.builtin.shell: |
+        for pid in $(ss -ltnpH "sport = :{{ app_port }}" | grep -o 'pid=[0-9]*' | cut -d= -f2 | sort -u); do
+          [ "$(ps -o comm= -p $pid)" = httpd ] || echo "$pid $(ps -o unit= -p $pid | tr -d ' ')"
+        done
+      register: squatters
+      changed_when: false
+
+    # often sendmail sits on the Apache port
+    - name: Stop and disable those services
+      ansible.builtin.service:
+        name: "{{ item.split()[1] }}"
+        state: stopped
+        enabled: false
+      loop: "{{ squatters.stdout_lines }}"
+      when: item.split() | length > 1 and item.split()[1].endswith('.service')
+
+    - name: Kill those that are not services
+      ansible.builtin.command: kill {{ item.split()[0] }}
+      loop: "{{ squatters.stdout_lines }}"
+      when: not (item.split() | length > 1 and item.split()[1].endswith('.service'))
+
+    - name: Wait until the port is free
+      ansible.builtin.shell: |
+        for pid in $(ss -ltnpH "sport = :{{ app_port }}" | grep -o 'pid=[0-9]*' | cut -d= -f2 | sort -u); do
+          [ "$(ps -o comm= -p $pid)" = httpd ] || exit 1
+        done
+      register: port_free
+      until: port_free.rc == 0
+      retries: 10
+      delay: 1
+      changed_when: false
+
+    # exactly one Listen line: two "Listen 5004" lines also stop httpd
+    - name: Count the Listen lines
+      ansible.builtin.command: grep -cE '^\s*Listen\s' /etc/httpd/conf/httpd.conf
+      register: listen_count
+      changed_when: false
+      failed_when: false
+
+    - name: Remove every Listen line if there is more than one
+      ansible.builtin.lineinfile:
+        path: /etc/httpd/conf/httpd.conf
+        regexp: '^\s*Listen\s'
+        state: absent
+      when: listen_count.stdout | int > 1
+
+    - name: Keep one Listen line on the port
+      ansible.builtin.lineinfile:
+        path: /etc/httpd/conf/httpd.conf
+        regexp: '^\s*Listen\s'
+        line: "Listen {{ app_port }}"
+      register: listen
+
+    - name: Check the Apache config
+      ansible.builtin.command: httpd -t
+      changed_when: false
+
+    - name: Allow httpd on the port in SELinux
+      ansible.builtin.shell: >
+        command -v semanage >/dev/null || yum install -y policycoreutils-python-utils;
+        semanage port -a -t http_port_t -p tcp {{ app_port }} 2>/dev/null ||
+        semanage port -m -t http_port_t -p tcp {{ app_port }} || true
+      when: ansible_selinux.status | default('') == 'enabled'
+      changed_when: false
+
+    # a healthy server is left alone; restart only when the port changed
+    - name: Start httpd and enable it at boot
+      ansible.builtin.service:
+        name: httpd
+        state: "{{ 'restarted' if listen is changed else 'started' }}"
+        enabled: true
+
+    - name: Check that httpd is active
+      ansible.builtin.command: systemctl is-active httpd
+      changed_when: false
+
+    - name: Check that httpd listens on the port
+      ansible.builtin.shell: ss -ltnpH "sport = :{{ app_port }}" | grep httpd
+      changed_when: false
