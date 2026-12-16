@@ -1,0 +1,97 @@
+# ansible-playbook playbook.yml [-e target=stapp02]
+- name: Install nginx and serve the page over HTTPS
+  hosts: "{{ target | default('stapp02') }}"
+  become: true
+  gather_facts: false
+  vars:
+    crt: /etc/pki/tls/certs/nautilus.crt
+    key: /etc/pki/tls/private/nautilus.key
+    docroot: /usr/share/nginx/html
+
+  tasks:
+    - name: Install nginx
+      ansible.builtin.package:
+        name: nginx
+        state: present
+
+    # "removes" skips the move on a rerun, when the file is no longer in /tmp
+    - name: Move the certificate
+      ansible.builtin.command: mv /tmp/nautilus.crt {{ crt }}
+      args:
+        removes: /tmp/nautilus.crt
+      register: moved_crt
+
+    - name: Move the key
+      ansible.builtin.command: mv /tmp/nautilus.key {{ key }}
+      args:
+        removes: /tmp/nautilus.key
+      register: moved_key
+
+    # fails here if a file is missing in both places
+    - name: Certificate is readable by all
+      ansible.builtin.file:
+        path: "{{ crt }}"
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Key is readable by root only
+      ansible.builtin.file:
+        path: "{{ key }}"
+        owner: root
+        group: root
+        mode: "0600"
+
+    # mv keeps the /tmp SELinux label; nginx cannot read such a file
+    - name: Restore the SELinux labels
+      ansible.builtin.shell: command -v restorecon >/dev/null && restorecon {{ crt }} {{ key }} || true
+      changed_when: false
+
+    - name: Add the HTTPS server to nginx
+      ansible.builtin.copy:
+        dest: /etc/nginx/conf.d/nautilus-ssl.conf
+        mode: "0644"
+        content: |
+          server {
+              listen 443 ssl;
+              server_name _;
+              root {{ docroot }};
+              index index.html;
+
+              ssl_certificate {{ crt }};
+              ssl_certificate_key {{ key }};
+          }
+      register: conf
+
+    - name: Create index.html
+      ansible.builtin.copy:
+        dest: "{{ docroot }}/index.html"
+        mode: "0644"
+        content: "Welcome!\n"
+
+    - name: Check the nginx config
+      ansible.builtin.command: nginx -t
+      changed_when: false
+
+    - name: Start nginx and enable it at boot
+      ansible.builtin.service:
+        name: nginx
+        state: "{{ 'restarted' if (conf is changed or moved_crt is changed or moved_key is changed) else 'started' }}"
+        enabled: true
+
+- name: Check from the jump host
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    # validate_certs: false is curl -k (the certificate is self signed)
+    - name: curl -k https://<server>/
+      ansible.builtin.uri:
+        url: "https://{{ target | default('stapp02') }}/"
+        validate_certs: false
+        return_content: true
+      register: page
+
+    - name: The page says Welcome!
+      ansible.builtin.assert:
+        that: page.content | trim == 'Welcome!'

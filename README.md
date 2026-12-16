@@ -34,6 +34,7 @@
 | 12 | 🌐 Apache port 3003 unreachable | 🟡 Ready | [🧩](Day12/Puzzle.md) | [📘](Day12/Tutorial.md) | [🤖](Day12/ansible/playbook.yml) | [🐚](Day12/script/script.sh) |
 | 13 | 🧱 iptables: port only for LBR | 🟡 Ready | [🧩](Day13/Puzzle.md) | [📘](Day13/Tutorial.md) | [🤖](Day13/ansible/playbook.yml) | [🐚](Day13/script/script.sh) |
 | 14 | 🩺 Apache down: port 5004 taken | 🟡 Ready | [🧩](Day14/Puzzle.md) | [📘](Day14/Tutorial.md) | [🤖](Day14/ansible/playbook.yml) | [🐚](Day14/script/script.sh) |
+| 15 | 🔐 Nginx with SSL | 🟡 Ready | [🧩](Day15/Puzzle.md) | [📘](Day15/Tutorial.md) | [🤖](Day15/ansible/playbook.yml) | [🐚](Day15/script/script.sh) |
 
 **Legend:** ✅ passed in the KodeKloud lab · 🟡 solution ready, not yet confirmed in the lab · ⬜ not started
 
@@ -92,6 +93,7 @@ Day11/script/script.sh [server] [port]
 Day12/script/script.sh [server] [port]
 Day13/script/script.sh [server] [port]
 Day14/script/script.sh [server] [port]
+Day15/script/script.sh [server]            # default stapp02
 ```
 
 ## 📁 Structure
